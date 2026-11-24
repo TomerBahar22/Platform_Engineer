@@ -1,0 +1,18 @@
+# terraform
+# local provider/module downloads
+**/.terraform/*
+
+# state files (contain secrets and real resource IDs)
+*.tfstate
+*.tfstate.*
+
+# variable files (may contain secrets, ARNs, IPs)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# saved plans
+*.tfplan
+tfplan
+
+

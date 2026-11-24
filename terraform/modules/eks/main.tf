@@ -1,0 +1,107 @@
+# EKS cluster (the one registry module this project allows), its Spot node
+# group, add-ons, access entries, and who may reach the API server.
+
+module "eks" {
+  source  = "terraform-aws-modules/eks/aws"
+  version = "~> 21.0"
+
+  name               = var.cluster_name
+  kubernetes_version = var.kubernetes_version
+
+  # Public endpoint for the admin IP only. Nodes and Jenkins use the private endpoint.
+  endpoint_public_access       = true
+  endpoint_public_access_cidrs = ["${var.admin_ip}/32"]
+  endpoint_private_access      = true
+
+  # vpc-cni and kube-proxy MUST install before the node group exists.
+  addons = {
+    vpc-cni = {
+      most_recent    = true
+      before_compute = true
+      # add network policy support to the CNI plugin
+      configuration_values = jsonencode({
+        enableNetworkPolicy = "true"
+        env = {
+          ENABLE_PREFIX_DELEGATION = "true" # /28 prefixes per ENI slot -> up to 110 pods per node
+          WARM_PREFIX_TARGET       = "1"    # keep one spare prefix ready, so new pods start fast
+        }
+      })
+    }
+    kube-proxy = {
+      most_recent    = true
+      before_compute = true
+    }
+    coredns = {
+      most_recent = true
+    }
+    eks-pod-identity-agent = {
+      most_recent    = true
+      before_compute = true
+    }
+    # The add-on creates its own Pod Identity association, so the driver has
+    # credentials from its first start (see ebs_csi_pod_identity below).
+    aws-ebs-csi-driver = {
+      most_recent = true
+      pod_identity_association = [{
+        role_arn        = module.ebs_csi_pod_identity.role_arn
+        service_account = "ebs-csi-controller-sa"
+      }]
+    }
+  }
+
+  vpc_id                   = var.vpc_id
+  subnet_ids               = var.subnet_ids
+  control_plane_subnet_ids = var.subnet_ids
+
+
+  eks_managed_node_groups = {
+    default = {
+      subnet_ids = var.node_subnet_ids
+      # 2 nodes: one node hits the pod limit (29-35 pods per .large with the VPC CNI)
+      min_size     = 2
+      max_size     = 3
+      desired_size = 2
+
+      # Spot capacity is per instance type per AZ. Several types means
+      # several pools, so one exhausted pool does not mean zero nodes.
+      instance_types = var.node_instance_types
+      capacity_type  = "SPOT"
+      disk_size      = 50
+      # Fixed role name (no random suffix): Karpenter's EC2NodeClass and its
+      # PassRole policy refer to it by name
+      iam_role_use_name_prefix = false
+      iam_role_name            = "${var.cluster_name}-node"
+    }
+  }
+
+  # Off: cluster-admin comes only from the access entry below, not from whoever ran apply
+  enable_cluster_creator_admin_permissions = false
+
+  access_entries = {
+    admin = {
+      principal_arn = var.admin_principal_arn
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = { type = "cluster" }
+        }
+      }
+    }
+  }
+
+  tags = {
+    Terraform = "true"
+  }
+}
+
+
+# EBS CSI driver role. No association here: the add-on above creates it.
+module "ebs_csi_pod_identity" {
+  source = "../pod_identity"
+
+  name               = "${var.project_name}-ebs-csi-driver"
+  create_association = false
+  managed_policy_arns = {
+    ebs_csi = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+  }
+}
