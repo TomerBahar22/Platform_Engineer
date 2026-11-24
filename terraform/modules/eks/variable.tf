@@ -4,7 +4,7 @@ variable "project_name" {
 }
 
 variable "cluster_name" {
-  description = "EKS cluster name; also the node role name prefix and Karpenter's discovery tag"
+  description = "EKS cluster name; also the node role name prefix"
   type        = string
 }
 
@@ -41,15 +41,6 @@ variable "admin_ip" {
     condition     = can(regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$", var.admin_ip))
     error_message = "admin_ip must be a bare IPv4 address with no /32 suffix."
   }
-}
-
-variable "api_access" {
-  description = "Extra SGs allowed to the API server on 443: label => { security_group_id, description }. Unused today: ../ephemeral/devtools adds the Jenkins rule itself"
-  type = map(object({
-    security_group_id = string
-    description       = string
-  }))
-  default = {}
 }
 
 variable "admin_principal_arn" {

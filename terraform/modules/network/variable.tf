@@ -3,11 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "region" {
-  description = "AWS region (for the S3 endpoint service name)"
-  type        = string
-}
-
 variable "vpc_cidr" {
   description = "VPC address range"
   type        = string

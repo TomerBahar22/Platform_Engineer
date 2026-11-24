@@ -16,6 +16,6 @@ output "node_security_group_id" {
 }
 
 output "cluster_security_group_id" {
-  description = "Other stacks add API server (443) access rules to it"
+  description = "Add API server (443) access rules to it if something outside the cluster needs the API"
   value       = module.eks.cluster_security_group_id
 }

@@ -19,10 +19,21 @@
 1. DB: a StatefulSet with a PVC per environment. For a nicer option, use the CloudNativePG operator and have your operator create a Cluster CR
 2. Network: none (NetworkPolicy deny-all), internal (ClusterIP only), ingress (Ingress / ALB with a generated hostname)
 3. TTL: handled by the operator timer
-4. Env vars via Vault: the operator adds Vault Agent Injector annotations, or creates a VaultStaticSecret (Vault Secrets Operator) / ExternalSecret (External Secrets Operator). ESO is the most common choice in industry
+4. Env vars via Vault: the operator adds Vault Agent Injector annotations, or creates a VaultStaticSecret (Vault Secrets Operator) / ExternalSecret (External Secrets Operator). ESO is the most common choice in industry 
 
-### unknown - connecting the UI to the cluster  
+### Unknown - connecting the UI to the cluster  
 jenkins , operator and crd , git and argoCD
 
 ## order to build 
 > terraform: VPC + EKS + Pod identity -->  the CRD/Jenkins/argoCD --> UI --> vault and all the other extras
+
+## what questions 
+> what kind of DB i provide how does the DB tables looks 
+> ENV var what kind of var i will provide to inject why use vault 
+> connection to the UI to the cluster how does operator/crd works , how does git argoCD works.
+
+# Answers : 
+> DB i will give an empty database that and the app will create the table 
+the DB are : postgreSQL , MySQL , Redis
+> the developer enter is secrets like API_KEY , JWT_secret also the platform generate secrets 
+> i will create an helm chart of the platform and the UI will give me the values to use . the TTL solution i do with using a cron that delete from git 

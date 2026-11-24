@@ -36,7 +36,7 @@ variable "private_subnets" {
 }
 
 variable "data_az" {
-  description = "AZ of the persistent data volumes (must match data_az in ../../persistent). GitLab, Jenkins and the node group run here"
+  description = "AZ of the node group. EBS volumes (DB PVCs) are tied to one AZ, so all nodes run here"
   type        = string
   default     = "eu-north-1a"
 
@@ -48,13 +48,13 @@ variable "data_az" {
 
 # eks variable
 variable "project_name" {
-  description = "Prefix for IAM role names. Must match the persistent stack: its resources are looked up by name"
+  description = "Prefix for IAM role names"
   type        = string
-  default     = "weather-app"
+  default     = "platform-engineer"
 }
 
 variable "eks_cluster_name" {
-  description = "EKS cluster name; also used for the node role name and Karpenter's discovery tags"
+  description = "EKS cluster name; also used for the node role name"
   type        = string
   default     = "project-eks-cluster"
 }
@@ -77,21 +77,15 @@ variable "alb_controller_chart_version" {
   default     = "3.6.3"
 }
 
+variable "argocd_chart_version" {
+  description = "argo-cd Helm chart version (https://argoproj.github.io/argo-helm)"
+  type        = string
+  default     = "10.18.3"
+}
+
 variable "domain_name" {
-  description = "Route 53 hosted zone; ExternalDNS may only change records in it"
+  description = "Route 53 hosted zone for env hostnames (used later by ExternalDNS)"
   type        = string
-}
-
-variable "pg_namespace" {
-  description = "Namespace of the CloudNativePG cluster"
-  type        = string
-  default     = "postgres"
-}
-
-variable "pg_cluster_name" {
-  description = "CloudNativePG Cluster name; CNPG creates a ServiceAccount with this name, which gets the backup bucket"
-  type        = string
-  default     = "weather-pg"
 }
 
 variable "admin_ip" {

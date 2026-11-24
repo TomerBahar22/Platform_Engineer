@@ -8,7 +8,7 @@ module "eks" {
   name               = var.cluster_name
   kubernetes_version = var.kubernetes_version
 
-  # Public endpoint for the admin IP only. Nodes and Jenkins use the private endpoint.
+  # Public endpoint for the admin IP only. Nodes and in-cluster pods use the private endpoint.
   endpoint_public_access       = true
   endpoint_public_access_cidrs = ["${var.admin_ip}/32"]
   endpoint_private_access      = true
@@ -67,8 +67,7 @@ module "eks" {
       instance_types = var.node_instance_types
       capacity_type  = "SPOT"
       disk_size      = 50
-      # Fixed role name (no random suffix): Karpenter's EC2NodeClass and its
-      # PassRole policy refer to it by name
+      # Fixed role name (no random suffix), so it is easy to find and reference
       iam_role_use_name_prefix = false
       iam_role_name            = "${var.cluster_name}-node"
     }
