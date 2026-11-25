@@ -1,0 +1,28 @@
+{{- if .Values.db.enabled }}
+{{- $name := include "platform.name" . }}
+{{- if ne .Values.db.type "postgres" }}
+{{- fail "only db.type: postgres is supported for now" }}
+{{- end }}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ $name }}-db
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  instances: 1 
+  bootstrap:
+    initdb:
+      database: app # empty DB the app creates its own tables
+      owner: app # CNPG generates this user's password
+  storage:
+    size: {{ .Values.db.size }}
+    storageClass: gp3
+  resources: # needed because of the ResourceQuota
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 256Mi
+{{- end }}

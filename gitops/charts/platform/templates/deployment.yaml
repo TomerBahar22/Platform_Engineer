@@ -29,7 +29,21 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
           {{- end }}
-                    {{- if .Values.secrets.enabled }}
+          {{- if or .Values.env .Values.db.enabled }}
+          env:
+            {{- range $key, $value := .Values.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- if .Values.db.enabled }}
+            - name: DATABASE_URL            
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "platform.name" . }}-db-app
+                  key: uri
+          {{- end }}
+          {{- end }}
+          {{- if .Values.secrets.enabled }}
           envFrom:
             - secretRef:
                 name: {{ include "platform.name" . }}-secrets

@@ -90,3 +90,36 @@ spec:
       ports:
         - port: {{ .Values.port }}
 {{- end }}
+
+{{- if .Values.db.enabled }}
+---
+# 5. DB only: CNPG operator -> DB pod, and DB pod -> Kubernetes API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cnpg
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: {{ $name }}-db  # CNPG puts this label on the DB pods
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - port: 8000 # instance manager status
+        - port: 5432 # postgres
+  egress:
+    - to:
+        {{- range .Values.db.kubeApiCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - port: 443 # Kubernetes API
+{{- end }}

@@ -13,11 +13,6 @@ resources:
   cpu: 250m
   memory: 256Mi
 
-db:
-  enabled: false
-  type: postgres         
-  size: 1Gi
-
 ingress:
   domain: tomerbahar.click
   groupName: platform-envs
@@ -47,3 +42,11 @@ limits:
   max:
     cpu: "1"
     memory: 1Gi
+
+db:
+  enabled: false
+  type: postgres
+  size: 1Gi
+  kubeApiCidrs: # where the Kubernetes API lives, for the DB pod's egress
+    - 10.0.0.0/16 # VPC: the EKS control plane network interfaces are in your private subnets
+    - 172.20.0.0/16 # the cluster's service range (the "kubernetes" Service IP)
