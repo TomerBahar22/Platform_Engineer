@@ -17,3 +17,12 @@ db:
   enabled: false
   type: postgres         
   size: 1Gi
+
+ingress:
+  domain: tomerbahar.click
+  groupName: platform-envs
+  certificateArn: ""      
+  healthcheckPath: /
+  albSubnetCidrs:           
+    - 10.0.0.0/24
+    - 10.0.1.0/24

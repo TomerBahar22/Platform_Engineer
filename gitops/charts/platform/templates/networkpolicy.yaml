@@ -1,0 +1,90 @@
+{{- $name := include "platform.name" . }}
+{{- if not (has .Values.network (list "none" "internal" "ingress")) }}
+{{- fail "network must be one of: none, internal, ingress" }}
+{{- end }}
+# 1. Default deny: anything not allowed by the policies below is blocked
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  podSelector: {}            # every pod in the namespace
+  policyTypes: [Ingress, Egress]
+---
+# 2. Every mode: pods in this env reach each other (app <-> DB) and DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-same-namespace-and-dns
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {}    # podSelector without namespaceSelector = same namespace only
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns   # CoreDNS on EKS
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+{{- if ne .Values.network "none" }}
+---
+# 3. internal + ingress: the app is reachable from other namespaces and can reach the internet
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cluster-and-internet
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "platform.selectorLabels" . | nindent 6 }}   # the app only, not the DB
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {}   # any namespace in the cluster
+      ports:
+        - port: {{ .Values.port }}
+  egress:
+    - {}                          # anywhere
+{{- end }}
+{{- if eq .Values.network "ingress" }}
+---
+# 4. ingress only: the ALB reaches the pod directly (target-type ip), from its ENIs in the public subnets
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-alb
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "platform.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range .Values.ingress.albSubnetCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      ports:
+        - port: {{ .Values.port }}
+{{- end }}

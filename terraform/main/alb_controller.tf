@@ -40,3 +40,4 @@ resource "helm_release" "aws_load_balancer_controller" {
   # pod identity: credentials must exist before the pods start, or they crash-loop on AccessDenied
   depends_on = [module.eks, module.alb_controller_pod_identity]
 }
+

@@ -37,3 +37,8 @@ jenkins , operator and crd , git and argoCD
 the DB are : postgreSQL , MySQL , Redis
 > the developer enter is secrets like API_KEY , JWT_secret also the platform generate secrets 
 > i will create an helm chart of the platform and the UI will give me the values to use . the TTL solution i do with using a cron that delete from git 
+
+# premissions
+## connect ArgoCD to repo 
+in github create a fine graind token with context read only    
+in argocd Settings -> repositories -> connect repo -> enter name , url , username , password(token)
