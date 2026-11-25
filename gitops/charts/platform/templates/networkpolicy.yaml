@@ -43,11 +43,11 @@ spec:
         - { protocol: TCP, port: 53 }
 {{- if ne .Values.network "none" }}
 ---
-# 3. internal + ingress: the app is reachable from other namespaces and can reach the internet
+# 3. internal + ingress: only the platform UI can reach the app; the app can reach the internet
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-cluster-and-internet
+  name: allow-platform-and-internet
   namespace: {{ $name }}
   labels:
     {{- include "platform.labels" . | nindent 4 }}
@@ -58,7 +58,9 @@ spec:
   policyTypes: [Ingress, Egress]
   ingress:
     - from:
-        - namespaceSelector: {}   # any namespace in the cluster
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: platform   # only the web UI's namespace
       ports:
         - port: {{ .Values.port }}
   egress:

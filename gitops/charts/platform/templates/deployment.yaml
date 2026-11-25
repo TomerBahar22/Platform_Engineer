@@ -32,7 +32,7 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "platform.name" . }}-secrets
-                optional: true # pod starts even before the first sync
+                optional: true # pod starts with/out the secrets 
           {{- end }}
           readinessProbe:
             tcpSocket:
