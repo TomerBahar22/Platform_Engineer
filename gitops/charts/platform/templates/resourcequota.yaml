@@ -1,0 +1,19 @@
+# Resource Quota put a limit to amount of resource a namespace can have. pods , pvc , storage , lb , reserve resource
+{{- $name := include "platform.name" . }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: env-quota
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  hard:
+    requests.cpu: {{ .Values.quota.cpu | quote }} # total CPU all pods may request
+    requests.memory: {{ .Values.quota.memory | quote }} # total memory all pods may request
+    limits.memory: {{ .Values.quota.memory | quote }} # total memory limit across all pods
+    pods: {{ .Values.quota.pods | quote }} # max pods (stops replicas: 50)
+    persistentvolumeclaims: {{ .Values.quota.pvcs | quote }} # max PVCs (the DB later)
+    requests.storage: {{ .Values.quota.storage | quote }} # total disk across all PVCs
+    services.loadbalancer: "0" # no per-env AWS load balancers; envs use the shared ALB
+    services.nodeports: "0" # no opening ports on the nodes

@@ -1,0 +1,20 @@
+# set a limit for CPU , memory a max limit for the resource and a default amount for CPU and Memory
+{{- $name := include "platform.name" . }}
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: env-limits
+  namespace: {{ $name }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+spec:
+  limits:
+    - type: Container
+      defaultRequest: # used when a container sets no requests
+        cpu: {{ .Values.limits.defaultRequest.cpu }}
+        memory: {{ .Values.limits.defaultRequest.memory }}
+      default:  # used when a container sets no limits
+        memory: {{ .Values.limits.default.memory }}
+      max: # no single container may go above this
+        cpu: {{ .Values.limits.max.cpu | quote }}
+        memory: {{ .Values.limits.max.memory }}

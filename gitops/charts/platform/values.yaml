@@ -29,3 +29,21 @@ ingress:
 
 secrets:
   enabled: true 
+
+
+quota:
+  cpu: "1"
+  memory: 1Gi
+  pods: 5
+  pvcs: 2
+  storage: 5Gi
+
+limits:
+  defaultRequest:
+    cpu: 100m
+    memory: 128Mi
+  default:
+    memory: 256Mi
+  max:
+    cpu: "1"
+    memory: 1Gi
