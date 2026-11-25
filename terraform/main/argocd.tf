@@ -14,6 +14,9 @@ resource "helm_release" "argocd" {
 
   values = [yamlencode({
     fullnameOverride = "argocd"
+    dex = {
+      enabled = false
+    }
     configs = {
       params = {
         # TLS is terminated at the ALB later

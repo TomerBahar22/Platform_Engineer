@@ -1,0 +1,19 @@
+name: "" # required, set per env; also the namespace
+owner: ""
+expiresAt: ""
+
+image: "" # required, set per env
+port: 80
+replicas: 1
+env: {} # non-secret only
+
+network: internal
+
+resources:
+  cpu: 250m
+  memory: 256Mi
+
+db:
+  enabled: false
+  type: postgres         
+  size: 1Gi

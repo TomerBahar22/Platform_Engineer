@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ include "platform.name" . }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+    environment: development
+  annotations:
+    # an annotation
+    platform/expires-at: {{ .Values.expiresAt | quote }}

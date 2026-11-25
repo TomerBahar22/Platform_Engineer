@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"] # when a placeholder refers to a key that doesnt exist it fails
+  generators:
+    - git:
+        repoURL: https://github.com/TomerBahar22/Platform_Engineer.git
+        revision: main
+        files: # read a repo one app per file
+          - path: "gitops/envs/*/values.yaml"
+  template:
+    metadata:
+      name: "env-{{ .path.basename }}"
+      finalizers: # tell k8s that before deleting the application delete its resource
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      sources:
+        # point to the chart
+        - repoURL: https://github.com/TomerBahar22/Platform_Engineer.git
+          targetRevision: main
+          path: gitops/charts/platform
+          helm:
+            releaseName: "{{ .path.basename }}"
+            valueFiles:
+              - "$values/{{ .path.path }}/values.yaml"
+        - repoURL: https://github.com/TomerBahar22/Platform_Engineer.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

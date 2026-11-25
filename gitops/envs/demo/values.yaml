@@ -1,0 +1,19 @@
+name: demo              
+owner: tomer
+expiresAt: "2026-11-25T12:00:00Z"
+
+image: nginx:1.27
+port: 80
+replicas: 1
+env:              
+  LOG_LEVEL: info
+
+network: internal        
+resources:
+  cpu: 250m
+  memory: 256Mi
+
+db:
+  enabled: false
+  type: postgres       
+  size: 1Gi
