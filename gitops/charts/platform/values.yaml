@@ -28,4 +28,4 @@ ingress:
     - 10.0.1.0/24
 
 secrets:
-  enabled: true
+  enabled: true 
