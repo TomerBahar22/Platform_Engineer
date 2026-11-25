@@ -28,6 +28,12 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
           {{- end }}
+                    {{- if .Values.secrets.enabled }}
+          envFrom:
+            - secretRef:
+                name: {{ include "platform.name" . }}-secrets
+                optional: true # pod starts even before the first sync
+          {{- end }}
           readinessProbe:
             tcpSocket:
               port: http
