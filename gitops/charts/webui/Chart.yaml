@@ -1,0 +1,5 @@
+apiVersion: v2
+name: webui
+description: Self-service UI + TTL reaper
+type: application
+version: 0.1.0

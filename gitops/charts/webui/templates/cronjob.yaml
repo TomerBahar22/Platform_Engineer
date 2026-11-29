@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: env-reaper
+spec:
+  schedule: {{ .Values.reaperSchedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: webui
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+            - name: reaper
+              image: {{ .Values.image }}
+              command: ["python", "-m", "app.reaper"]
+              env:
+                {{- include "webui.env" . | nindent 16 }}
+              volumeMounts:
+                - name: vault-token
+                  mountPath: /var/run/secrets/vault
+                  readOnly: true
+              resources:
+                requests: { cpu: 10m, memory: 64Mi }
+                limits: { memory: 128Mi }
+          volumes:
+            {{- include "webui.vaultTokenVolume" . | nindent 12 }}

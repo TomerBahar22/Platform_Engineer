@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webui
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: webui }
+  template:
+    metadata:
+      labels: { app: webui }
+    spec:
+      serviceAccountName: webui
+      automountServiceAccountToken: false   # we only need the Vault-audience token below
+      containers:
+        - name: webui
+          image: {{ .Values.image }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            {{- include "webui.env" . | nindent 12 }}
+          volumeMounts:
+            - name: vault-token
+              mountPath: /var/run/secrets/vault
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+      volumes:
+        {{- include "webui.vaultTokenVolume" . | nindent 8 }}

@@ -1,0 +1,4 @@
+image: ghcr.io/tomerbahar22/platform-webui:0.1.0
+githubRepo: TomerBahar22/Platform_Engineer
+domain: tomerbahar.click
+reaperSchedule: "*/1 * * * *"

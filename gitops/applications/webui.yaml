@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: webui
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"   # after Vault/VSO
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/TomerBahar22/Platform_Engineer.git
+    targetRevision: main
+    path: gitops/charts/webui
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform                 # must be "platform": env NetworkPolicies allow this namespace
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
