@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+  <title>Dev Environments</title>
+</head>
+<body>
+  <h1>Dev Environments</h1>
+
+  {% if error %}
+    <p style="color: red">{{ error }}</p>
+  {% endif %}
+
+  <h2>My environments</h2>
+  <table border="1" cellpadding="5">
+    <tr>
+      <th>Name</th>
+      <th>Owner</th>
+      <th>Image</th>
+      <th>Network</th>
+      <th>Database</th>
+      <th>Expires (UTC)</th>
+      <th></th>
+    </tr>
+    {% for env in envs %}
+    <tr>
+      <td>{{ env.name }}</td>
+      <td>{{ env.owner }}</td>
+      <td>{{ env.image }}</td>
+      <td>{{ env.network }}</td>
+      <td>{{ "postgres" if env.db.enabled else "none" }}</td>
+      <td>{{ env.expiresAt }}</td>
+      <td>
+        <form method="post" action="/delete/{{ env.name }}">
+          <button>Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Create environment</h2>
+  <form method="post" action="/create">
+    <p>Name: <input name="name" required></p>
+    <p>Owner: <input name="owner" required></p>
+    <p>Image: <input name="image" placeholder="nginx:1.27" required></p>
+    <p>Port: <input name="port" type="number" value="80"></p>
+    <p>Network:
+      <select name="network">
+        <option>internal</option>
+        <option>ingress</option>
+        <option>none</option>
+      </select>
+    </p>
+    <p>Database: <input name="db" type="checkbox"> postgres</p>
+    <p>TTL (hours): <input name="ttl" type="number" value="8"></p>
+    <p>Env vars (KEY=VALUE, one per line):<br>
+      <textarea name="env" rows="3" cols="40"></textarea></p>
+    <p>Secrets (KEY=VALUE, one per line):<br>
+      <textarea name="secrets" rows="3" cols="40"></textarea></p>
+    <button>Create</button>
+  </form>
+</body>
+</html>
